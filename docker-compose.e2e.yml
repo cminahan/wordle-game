@@ -1,0 +1,23 @@
+# A separate copy of the backend just for the Playwright end-to-end tests.
+# Started and stopped automatically by `npm run test:e2e` (see frontend/e2e/global-setup.js).
+#
+# - Its own project name, so it never touches the normal `backend` container or its saved games.
+# - Port 8001 instead of 8000, so both can run at the same time.
+# - One known answer per word length (frontend/e2e/answers.txt), so tests know what wins.
+# - Database inside the container, so it is thrown away when the tests finish.
+name: wordle-e2e
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8001:8000"
+    volumes:
+      - ./frontend/e2e/answers.txt:/e2e/answers.txt:ro
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DATABASE_PATH=/tmp/e2e.db
+      - ANSWERS_FILE=/e2e/answers.txt
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
